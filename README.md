@@ -2,6 +2,8 @@
 
 A Manifest V3 Edge/Chrome extension that lets you right-click any CVE number on web pages to fetch vulnerability details from NVD and CVE.org.
 
+(Testing Nvidia nemotron-3-ultra-550b-a55b free model by building random things.)
+
 ## Features
 
 - **Right-click context menu** on any selected CVE ID
