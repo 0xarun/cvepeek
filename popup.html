@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CVEPeek</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #ffffff;
+      --bg-elevated: #fafafa;
+      --border: #e1e4e8;
+      --border-strong: #d0d7de;
+      --text: #1f2328;
+      --text-muted: #656d76;
+      --accent: #0969da;
+      --accent-hover: #0860ca;
+      --accent-light: #d0e4ff;
+      --critical: #cf222e;
+      --high: #9a6700;
+      --medium: #8250df;
+      --low: #2da44e;
+      --unknown: #656d76;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--text);
+      background: var(--bg);
+      width: 380px;
+      max-height: 580px;
+      overflow-y: auto;
+    }
+    .container { padding: 20px; }
+    
+    /* Loading */
+    .loading {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+    }
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 2.5px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+      margin-bottom: 14px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    
+    /* Error */
+    .error {
+      background: #fff8f8;
+      border: 1px solid #fdaaaa;
+      color: var(--critical);
+      padding: 14px 16px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+    
+    /* Header - Extension name + branding */
+    .brand-header {
+      text-align: center;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .ext-name {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: -0.5px;
+      margin-bottom: 8px;
+    }
+    .built-by {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 10px;
+      opacity: 0.8;
+    }
+    
+    /* CVE ID Card */
+    .cve-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+    .cve-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), #58a6ff);
+    }
+    .cve-id-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .cve-id {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: 0.3px;
+      font-variant-numeric: tabular-nums;
+    }
+    .source-badge {
+      font-size: 10px;
+      font-weight: 600;
+      background: var(--accent-light);
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    
+    /* Sections */
+    .section { margin-bottom: 18px; }
+    .section-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-title::before {
+      content: '';
+      width: 18px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), transparent);
+      border-radius: 1px;
+    }
+    
+    /* Detail Grid */
+    .detail-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 8px 14px;
+    }
+    .detail-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .detail-value {
+      font-size: 12px;
+      color: var(--text);
+      word-break: break-word;
+    }
+    
+    /* Severity Badge */
+    .severity-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      color: white;
+    }
+    .severity-badge::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.9;
+    }
+    
+    /* CVSS Vector */
+    .cvss-vector {
+      font-family: 'SF Mono', 'Monaco', 'Menlo', monospace;
+      font-size: 11px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 8px;
+      overflow-x: auto;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+    
+    /* Description */
+    .description {
+      background: #f6f8fa;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      padding: 14px 16px;
+      border-radius: 0 10px 10px 0;
+      white-space: pre-wrap;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+    
+    /* Tags (Products/Versions) */
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag {
+      background: var(--accent-light);
+      border: 1px solid #a8d0ff;
+      color: var(--accent);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    
+    /* References */
+    .references { list-style: none; }
+    .references li { margin-bottom: 8px; }
+    .references a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 12px;
+      padding: 8px 10px;
+      background: #f6f8fa;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      transition: all 0.15s ease;
+      word-break: break-all;
+    }
+    .references a:hover {
+      background: var(--accent-light);
+      border-color: #a8d0ff;
+      transform: translateX(2px);
+    }
+    .references a::before {
+      content: '';
+      width: 14px;
+      height: 14px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230969da' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/%3E%3Cpolyline points='15 3 21 3 21 9'/%3E%3Cline x1='10' y1='14' x2='21' y2='3'/%3E%3C/svg%3E") center/contain no-repeat;
+      flex-shrink: 0;
+    }
+    
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+    }
+    .empty-icon {
+      width: 56px;
+      height: 56px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 18px;
+    }
+    .empty-icon svg { width: 26px; height: 26px; color: var(--text-muted); }
+    .empty-title { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+    .empty-desc { font-size: 12.5px; color: var(--text-muted); line-height: 1.6; margin-bottom: 18px; }
+    .empty-hint {
+      background: var(--accent-light);
+      border: 1px solid #a8d0ff;
+      color: var(--accent);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 500;
+    }
+    .empty-built { margin-top: 20px; font-size: 11px; color: var(--text-muted); opacity: 0.7; }
+    
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--border-strong); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="loading" class="loading">
+      <div class="spinner"></div>
+      <div>Fetching CVE details…</div>
+    </div>
+    
+    <div id="error" class="error" style="display: none;"></div>
+    
+    <div id="content" style="display: none;">
+      <!-- Brand Header -->
+      <div class="brand-header">
+        <div class="ext-name">CVEPeek</div>
+        <div class="built-by">Built by 0xarun</div>
+      </div>
+      
+      <!-- CVE ID Card -->
+      <div class="cve-card">
+        <div class="cve-id-row">
+          <span class="cve-id" id="cveId"></span>
+          <span class="source-badge" id="sourceBadge"></span>
+        </div>
+      </div>
+      
+      <!-- Key Details -->
+      <div class="section">
+        <div class="section-title">Key Details</div>
+        <div class="detail-grid">
+          <span class="detail-label">Published</span>
+          <span class="detail-value" id="published"></span>
+          <span class="detail-label">Modified</span>
+          <span class="detail-value" id="modified"></span>
+          <span class="detail-label">Severity</span>
+          <span class="detail-value">
+            <span class="severity-badge" id="severityBadge"></span>
+          </span>
+        </div>
+        <div id="vectorRow" style="display: none;">
+          <div class="cvss-vector" id="vectorString"></div>
+        </div>
+      </div>
+      
+      <!-- Description -->
+      <div class="section">
+        <div class="section-title">Description</div>
+        <div class="description" id="description"></div>
+      </div>
+      
+      <!-- Products -->
+      <div class="section" id="productsSection" style="display: none;">
+        <div class="section-title">Affected Products</div>
+        <div class="tags" id="products"></div>
+      </div>
+      
+      <!-- Versions -->
+      <div class="section" id="versionsSection" style="display: none;">
+        <div class="section-title">Affected Versions</div>
+        <div class="tags" id="versions"></div>
+      </div>
+      
+      <!-- References -->
+      <div class="section" id="referencesSection" style="display: none;">
+        <div class="section-title">References</div>
+        <ul class="references" id="references"></ul>
+      </div>
+    </div>
+    
+    <!-- Empty State (when opened from toolbar) -->
+    <div id="emptyState" class="empty-state" style="display: none;">
+      <div class="empty-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M12 8v4M12 16h.01"/>
+        </svg>
+      </div>
+      <div class="empty-title">CVEPeek</div>
+      <div class="empty-desc">Select any CVE ID on a webpage, then right-click → <strong>"CVEPeek: Lookup Details"</strong></div>
+      <div class="empty-hint">This extension only works via right-click context menu</div>
+      <div class="empty-built">Built by 0xarun</div>
+    </div>
+  </div>
+  
+  <script src="popup.js"></script>
+</body>
+</html>

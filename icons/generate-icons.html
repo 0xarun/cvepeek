@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Generate Icons</title>
+</head>
+<body>
+  <h1>Generate Extension Icons</h1>
+  <p>Click each button to download the icon PNG files.</p>
+  
+  <div style="margin: 20px 0;">
+    <button onclick="generateIcon(16)">Generate icon16.png</button>
+    <button onclick="generateIcon(48)">Generate icon48.png</button>
+    <button onclick="generateIcon(128)">Generate icon128.png</button>
+  </div>
+  
+  <canvas id="canvas" style="display: none;"></canvas>
+  
+  <script>
+    function generateIcon(size) {
+      const canvas = document.getElementById('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      
+      // Background gradient - updated colors
+      const grad = ctx.createLinearGradient(0, 0, size, size);
+      grad.addColorStop(0, '#0969da');
+      grad.addColorStop(1, '#0860ca');
+      
+      // Rounded rect background - slightly smaller radius for more visible area
+      const radius = size * 0.17; // 22/128 ratio
+      ctx.beginPath();
+      ctx.roundRect(0, 0, size, size, radius);
+      ctx.fillStyle = grad;
+      ctx.fill();
+      
+      // Shield shape - larger, more prominent
+      const cx = size / 2;
+      const cy = size / 2;
+      const scale = size / 128;
+      
+      ctx.beginPath();
+      // Shield path scaled from 128x128
+      ctx.moveTo(cx, cy - 48 * scale);
+      ctx.bezierCurveTo(cx, cy - 48 * scale, cx, cy - 56 * scale, cx, cy - 56 * scale);
+      ctx.bezierCurveTo(cx, cy - 56 * scale, cx + 48 * scale, cy - 56 * scale, cx + 48 * scale, cy - 56 * scale);
+      ctx.bezierCurveTo(cx + 48 * scale, cy - 56 * scale, cx + 48 * scale, cy - 8 * scale, cx + 48 * scale, cy - 8 * scale);
+      ctx.bezierCurveTo(cx + 48 * scale, cy - 8 * scale, cx + 48 * scale, cy + 32 * scale, cx + 48 * scale, cy + 32 * scale);
+      ctx.bezierCurveTo(cx + 48 * scale, cy + 32 * scale, cx + 32 * scale, cy + 48 * scale, cx + 32 * scale, cy + 48 * scale);
+      ctx.bezierCurveTo(cx + 32 * scale, cy + 48 * scale, cx, cy + 48 * scale, cx, cy + 48 * scale);
+      ctx.bezierCurveTo(cx, cy + 48 * scale, cx - 32 * scale, cy + 48 * scale, cx - 32 * scale, cy + 48 * scale);
+      ctx.bezierCurveTo(cx - 32 * scale, cy + 48 * scale, cx - 48 * scale, cy + 32 * scale, cx - 48 * scale, cy + 32 * scale);
+      ctx.bezierCurveTo(cx - 48 * scale, cy + 32 * scale, cx - 48 * scale, cy - 8 * scale, cx - 48 * scale, cy - 8 * scale);
+      ctx.bezierCurveTo(cx - 48 * scale, cy - 8 * scale, cx - 48 * scale, cy - 56 * scale, cx - 48 * scale, cy - 56 * scale);
+      ctx.bezierCurveTo(cx - 48 * scale, cy - 56 * scale, cx, cy - 56 * scale, cx, cy - 56 * scale);
+      ctx.bezierCurveTo(cx, cy - 56 * scale, cx, cy - 48 * scale, cx, cy - 48 * scale);
+      ctx.closePath();
+      
+      ctx.strokeStyle = 'white';
+      ctx.lineWidth = Math.max(2, 5 * scale);
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+      
+      // Magnifying glass - "peek" concept
+      // Circle
+      ctx.beginPath();
+      ctx.arc(cx, cy - 8 * scale, 20 * scale, 0, Math.PI * 2);
+      ctx.strokeStyle = 'white';
+      ctx.lineWidth = Math.max(2, 4 * scale);
+      ctx.stroke();
+      
+      // Handle
+      ctx.beginPath();
+      ctx.moveTo(cx, cy + 12 * scale);
+      ctx.lineTo(cx, cy + 24 * scale);
+      ctx.strokeStyle = 'white';
+      ctx.lineWidth = Math.max(2, 4 * scale);
+      ctx.lineCap = 'round';
+      ctx.stroke();
+      
+      // Crosshair horizontal
+      ctx.beginPath();
+      ctx.moveTo(cx - 12 * scale, cy + 12 * scale);
+      ctx.lineTo(cx + 12 * scale, cy + 12 * scale);
+      ctx.strokeStyle = 'white';
+      ctx.lineWidth = Math.max(2, 4 * scale);
+      ctx.lineCap = 'round';
+      ctx.stroke();
+      
+      // Download
+      const link = document.createElement('a');
+      link.download = `icon${size}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+  </script>
+</body>
+</html>

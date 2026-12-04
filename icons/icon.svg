@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0969da;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#0860ca;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <!-- Rounded square background filling canvas -->
+  <rect width="128" height="128" rx="22" fill="url(#grad)"/>
+  <!-- Shield shape - larger, more prominent -->
+  <path d="M64 16 C64 16 64 8 64 8 C64 8 112 8 112 8 C112 8 112 56 112 56 C112 56 112 96 112 96 C112 96 96 112 96 112 C96 112 64 112 64 112 C64 112 32 112 32 112 C32 112 16 96 16 96 C16 96 16 56 16 56 C16 56 16 8 16 8 C16 8 64 8 64 8 C64 8 64 16 64 16 Z" 
+        fill="none" stroke="white" stroke-width="5" stroke-linejoin="round"/>
+  <!-- Magnifying glass - "peek" concept -->
+  <circle cx="64" cy="56" r="20" fill="none" stroke="white" stroke-width="4"/>
+  <line x1="64" y1="76" x2="64" y2="88" stroke="white" stroke-width="4" stroke-linecap="round"/>
+  <line x1="52" y1="76" x2="76" y2="76" stroke="white" stroke-width="4" stroke-linecap="round"/>
+</svg>
